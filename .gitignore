@@ -15,3 +15,9 @@ coverage/
 .vite/
 
 *.tsbuildinfo
+
+# APK / Android build artifacts
+apk/www/
+apk/android/
+dist-apk/
+*.apk

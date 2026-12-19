@@ -71,9 +71,19 @@
   キー未設定時は全AIエンドポイントが「APIキー未設定」と正直にエラーを返すことを確認済み。
 - 本環境ではキーが無いため、AIフローは「配線・構造・エラー処理」を検証済み。実生成の最終確認は社長のキー登録後に可能。
 
+### Androidアプリ化(APK)
+- [x] スタンドアロン版エンジンをweb側に実装(localStorage永続化 + 端末から直接Gemini呼び出し)
+      → サーバー無しで全機能(社員/会議/リサーチ→企画→執筆/品質/画像/公開/分析/スケジュール/改善)が動作
+- [x] api層を VITE_STANDALONE フラグでサーバー/端末内エンジンに切替
+- [x] Capacitor(6系)でラップ、Android SDK(android-34/build-tools 34)導入、debug APKをビルド成功
+      → dist-apk/NOTE-AI-COMPANY-ULTIMATE-v0.1-debug.apk (package: com.noteaicompany.ultimate)
+- [x] 再現可能なビルドスクリプト apk/build-apk.sh と apk/README.md
+- [注] debug署名(自己利用/動作確認向け)。Play配布にはリリース署名が別途必要。
+- [注] APKキーは端末内のみ保存。AI機能は端末でGeminiキー登録後に稼働。
+
 ## 🚧 今後の課題
 - [ ] Hugging Face ローカルAI対応(モデル検索/DL/ローカル推論の切替)
-- [ ] Androidアプリ化(WebView)
+- [ ] APKのリリース署名・ストア配布対応
 - [ ] ライブWeb検索の正式接続(利用可能な検索APIの調査・契約)
 - [ ] AI写実画像生成APIの接続(Imagen等のアクセス設定)
 - [ ] データのバックアップ/復元UI

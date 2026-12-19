@@ -1,6 +1,19 @@
 const BASE = '/api';
 
+// スタンドアロン(APK)ビルドでは端末内エンジンにルーティングし、サーバーを使わない
+const STANDALONE = import.meta.env.VITE_STANDALONE === '1';
+
 async function req<T>(path: string, options?: RequestInit): Promise<T> {
+  if (STANDALONE) {
+    const { localRequest } = await import('../engine/router');
+    const method = (options?.method || 'GET').toUpperCase();
+    const body = options?.body ? JSON.parse(options.body as string) : undefined;
+    try {
+      return (await localRequest(method, path, body)) as T;
+    } catch (e) {
+      throw new Error((e as Error).message);
+    }
+  }
   const res = await fetch(BASE + path, {
     headers: { 'Content-Type': 'application/json' },
     ...options,

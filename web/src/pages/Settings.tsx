@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { api } from '../lib/api';
 
 interface SecretField { configured: boolean; masked: string; }
 type SettingsMap = Record<string, any>;
@@ -11,8 +12,7 @@ export default function Settings({ onSaved }: { onSaved?: () => void }) {
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
-    const res = await fetch('/api/company/settings');
-    setS(await res.json());
+    setS(await api.get('/company/settings'));
   };
   useEffect(() => { load(); }, []);
 
@@ -31,11 +31,7 @@ export default function Settings({ onSaved }: { onSaved?: () => void }) {
     };
     if (apiKey.trim()) payload.gemini_api_key = apiKey.trim();
     try {
-      const res = await fetch('/api/company/settings', {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error('保存に失敗しました');
+      await api.put('/company/settings', payload);
       setApiKey('');
       await load();
       setMsg('保存しました。');
@@ -47,8 +43,7 @@ export default function Settings({ onSaved }: { onSaved?: () => void }) {
   async function testGemini() {
     setTesting(true); setMsg('');
     try {
-      const res = await fetch('/api/company/settings/test-gemini', { method: 'POST' });
-      const data = await res.json();
+      const data = await api.post<any>('/company/settings/test-gemini');
       setMsg((data.ok ? '✅ ' : '❌ ') + data.message);
       onSaved?.();
     } catch (e) { setMsg((e as Error).message); }
