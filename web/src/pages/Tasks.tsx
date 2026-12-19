@@ -34,6 +34,11 @@ export default function Tasks() {
     await api.del(`/tasks/${t.id}`);
     load();
   }
+  async function handover(t: Task, toId: string) {
+    if (!toId) return;
+    await api.post('/improve/handover', { taskId: t.id, toEmployeeId: toId, progressNote: t.result });
+    load();
+  }
 
   const empName = (id?: string) => emps.find((e) => e.id === id)?.name ?? '-';
 
@@ -87,7 +92,13 @@ export default function Tasks() {
                     {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </td>
-                <td><button className="btn ghost sm" onClick={() => remove(t)}>削除</button></td>
+                <td className="row">
+                  <select defaultValue="" onChange={(e) => { handover(t, e.target.value); e.target.value=''; }} style={{ width: 110 }} title="別の社員に引き継ぎ">
+                    <option value="">引き継ぎ…</option>
+                    {emps.filter((e) => e.id !== t.assignee_id).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+                  </select>
+                  <button className="btn ghost sm" onClick={() => remove(t)}>削除</button>
+                </td>
               </tr>
             ))}
           </tbody>

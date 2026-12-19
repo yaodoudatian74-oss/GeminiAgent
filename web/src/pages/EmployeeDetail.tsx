@@ -11,6 +11,8 @@ export default function EmployeeDetail() {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState('');
+  const [evalBusy, setEvalBusy] = useState(false);
+  const [evalResult, setEvalResult] = useState<any>(null);
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -70,7 +72,25 @@ export default function EmployeeDetail() {
             <div>{emp.skillIds.map((s) => <span key={s} className="tag">{s}</span>)}</div>
           </div>
           <div className="muted" style={{ fontSize: 12 }}>
-            使用モデル: {emp.model} ・ 完了タスク {emp.tasks_done} ・ 状態 {emp.active ? emp.status : '停止'}
+            使用モデル: {emp.model} ・ 完了タスク {emp.tasks_done} ・ 評価 {emp.rating ?? 0} ・ 状態 {emp.active ? emp.status : '停止'}
+          </div>
+          <div style={{ marginTop: 12 }}>
+            <button className="btn secondary sm" disabled={evalBusy} onClick={async () => {
+              setEvalBusy(true); setEvalResult(null);
+              try { setEvalResult(await api.post(`/improve/self-eval/${emp.id}`)); }
+              catch (e) { setErr((e as Error).message); } finally { setEvalBusy(false); }
+            }}>{evalBusy ? <><span className="spin" /> 自己評価中</> : '自己評価を実行 (PHASE15)'}</button>
+            {evalResult && (
+              <div className="field" style={{ marginTop: 10 }}>
+                <label>自己評価 (スコア {evalResult.score})</label>
+                <div style={{ lineHeight: 1.6 }}>{evalResult.evaluation}</div>
+                {evalResult.improvements?.length > 0 && (
+                  <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                    {evalResult.improvements.map((x: string, i: number) => <li key={i}>{x}</li>)}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
